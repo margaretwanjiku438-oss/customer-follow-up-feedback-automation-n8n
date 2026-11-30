@@ -1,0 +1,467 @@
+{
+  "name": "Customer Follow-up & Feedback Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_DOCUMENT_ID",
+          "mode": "list",
+          "cachedResultName": "Customer Support Ticket Tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Follow-up & Feedback."
+        },
+        "event": "rowUpdate",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        0
+      ],
+      "id": "8664959e-1733-4cd5-94d8-69340b77bec8",
+      "name": "Google Sheets Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f7f8d789-bf14-4660-a858-9c04da67c30d",
+              "leftValue": "={{ $json[\"Ticket Status\"] }}",
+              "rightValue": "Resolved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "257c75b8-e8f1-4f06-b74f-c34d9fa56b36",
+              "leftValue": "={{ $json[\"Follow-up Sent\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -624,
+        16
+      ],
+      "id": "f62cdaf1-3a70-40ae-8dee-038a5af01c8b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"Customer Email\"] }}",
+        "subject": "Your Support Request Has Been Resolved",
+        "emailType": "text",
+        "message": "=Hello \n{{ $json[\"Customer Name\"] }}, \nWe hope you're doing well.  We're following up on your recent support request (Ticket ID: {{ $json[\"Ticket ID\"] }}).  We're pleased to let you know that your issue has been marked as resolved.\nThank you for your patience while our team worked to assist you.  Your experience matters to us, and we'd love to hear how we did.  Could you please take a moment to complete our short feedback form and let us know whether your issue was resolved satisfactorily? Share your feedback here YOUR_N8N_FEEDBACK_FORM_URL.\nThank you for allowing us to assist you. We appreciate your time and look forward to serving you better.  \nKind regards,  \nCustomer Support Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        -16
+      ],
+      "id": "4121fb8f-0db7-431d-8447-29ecc9db98ec",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "formTitle": "Customer Support Feedback Form",
+        "formDescription": "Thank you for allowing us to assist you. Your feedback helps us improve our customer support experience. Please take a moment to share your experience with us.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Ticket ID",
+              "fieldName": "ticket_id",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Customer name",
+              "fieldName": "customer_name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Customer emeil",
+              "fieldType": "email",
+              "fieldName": "customer_email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Was your issue resolved?",
+              "fieldType": "dropdown",
+              "fieldName": "issue_resolved",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "yes"
+                  },
+                  {
+                    "option": "no"
+                  },
+                  {
+                    "option": "Partially"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "How would you rate our support?",
+              "fieldType": "dropdown",
+              "fieldName": "support_rating",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1 – Poor       "
+                  },
+                  {
+                    "option": "2-Fair"
+                  },
+                  {
+                    "option": "3- Average"
+                  },
+                  {
+                    "option": "4-Good "
+                  },
+                  {
+                    "option": "5-Excellent"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Additional Comments",
+              "fieldType": "textarea",
+              "fieldName": "additional_comments"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -720,
+        240
+      ],
+      "id": "6058008a-93d4-406d-8d82-e25fd3ab8a4f",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_DOCUMENT_ID",
+          "mode": "list",
+          "cachedResultName": "Customer Support Ticket Tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Customer Feedback"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "={{ $json.ticket_id }}",
+            "Customer Name": "={{ $json.customer_name }}",
+            "Issue Resolved": "={{ $json.issue_resolved }}",
+            "Customer Email": "={{ $json.customer_email }}",
+            "Support Rating": "={{ $json.support_rating }}",
+            "Additional Comments": "={{ $json.additional_comments }}",
+            "Feedback Date": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ticket ID",
+              "displayName": "Ticket ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Issue Resolved",
+              "displayName": "Issue Resolved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Support Rating",
+              "displayName": "Support Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Additional Comments",
+              "displayName": "Additional Comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Feedback Date",
+              "displayName": "Feedback Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -352,
+        240
+      ],
+      "id": "7be71ccb-2041-43da-9f79-75fd3aad1b8d",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_DOCUMENT_ID",
+          "mode": "list",
+          "cachedResultName": "Customer Support Ticket Tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Follow-up & Feedback."
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "={{ $('Google Sheets Trigger').item.json['Ticket ID'] }}",
+            "Follow-up Sent": "Yes",
+            "Customer Name": "={{ $('Google Sheets Trigger').item.json['Customer Name'] }}",
+            "Customer Email": "={{ $('Google Sheets Trigger').item.json['Customer Email'] }}",
+            "Message": "={{ $('Google Sheets Trigger').item.json.Message }}",
+            "Undefined": "={{ $('Google Sheets Trigger').item.json.Undefined }}",
+            "Ticket Status": "={{ $('Google Sheets Trigger').item.json['Ticket Status'] }}"
+          },
+          "matchingColumns": [
+            "Ticket ID"
+          ],
+          "schema": [
+            {
+              "id": "Ticket ID",
+              "displayName": "Ticket ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ticket Status",
+              "displayName": "Ticket Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Undefined",
+              "displayName": "Undefined",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-up Sent",
+              "displayName": "Follow-up Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -80,
+        -16
+      ],
+      "id": "ee615ad6-ede3-4e15-901a-b6ecba8af148",
+      "name": "Update row in sheet"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}
